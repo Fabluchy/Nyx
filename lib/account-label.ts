@@ -31,9 +31,7 @@ export function validateAccountLabel(value: unknown): string | null {
   if (!label || label.length > ACCOUNT_LABEL_MAX_LENGTH) return null;
   // Reject C0/C1 controls and bidi formatting/override/isolate characters.
   if (
-    /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(
-      label
-    )
+    /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(label)
   ) {
     return null;
   }
@@ -68,17 +66,16 @@ export function saveAccountLabel(
   storage: StorageLike | null = browserStorage()
 ): string {
   const label = validateAccountLabel(value);
-  if (!label)
-    throw new Error(
-      "Use 1–32 characters without control or direction-override characters."
-    );
+  if (!label) throw new Error("Use 1–32 characters without control or direction-override characters.");
   if (!storage) throw new Error("Browser storage is unavailable.");
   storage.setItem(ACCOUNT_LABEL_STORAGE_KEY, JSON.stringify({ publicKey, label }));
   return label;
 }
 
 /** Clear the local nickname, without touching wallet or keystore data. */
-export function clearAccountLabel(storage: StorageLike | null = browserStorage()): void {
+export function clearAccountLabel(
+  storage: StorageLike | null = browserStorage()
+): void {
   if (!storage) return;
   try {
     storage.removeItem(ACCOUNT_LABEL_STORAGE_KEY);

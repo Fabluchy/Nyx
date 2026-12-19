@@ -99,7 +99,7 @@ disappear. If you go static, move those headers to host-level configuration
 | ---------------------------------------------- | ------------------------------------------- |
 | [Architecture](docs/architecture.md)           | Layers, data flow, where phases 2–3 plug in |
 | [Security](docs/security.md)                   | Key handling, threat model, out of scope    |
-| [Security FAQ](docs/security-faq.md)           | Plain-language answers about wallet safety  |
+| [Security FAQ](docs/security-faq.md)            | Plain-language answers about wallet safety |
 | [Testing checklist](docs/testing-checklist.md) | Manual testnet walkthrough                  |
 | [Roadmap](docs/roadmap.md)                     | Bill payments and anchor off-ramping        |
 | [Contributor backlog](docs/backlog.md)         | Scoped issues ready to pick up              |

@@ -114,7 +114,8 @@ export function OrderbookViewer() {
 
   // Default counter (derived): first trusted asset that is not the base.
   const effectiveCounterKey =
-    counterKey || assetKey(options.find((o) => assetKey(o) !== baseKey) ?? NATIVE_ASSET);
+    counterKey ||
+    assetKey(options.find((o) => assetKey(o) !== baseKey) ?? NATIVE_ASSET);
 
   const base = parseAssetKey(baseKey) ?? NATIVE_ASSET;
   const counter = parseAssetKey(effectiveCounterKey);

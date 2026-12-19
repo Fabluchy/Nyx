@@ -30,18 +30,7 @@ const BUILD_COMMIT = process.env.NEXT_PUBLIC_COMMIT_SHA ?? "local";
 type CheckState = "idle" | "checking" | "ok" | "error";
 
 export default function StatusPage() {
-  const {
-    publicKey,
-    accountLabel,
-    setAccountLabel,
-    clearAccountLabel,
-    walletStatus,
-    balances,
-    reserve,
-    notFunded,
-    status,
-    fetchedAt,
-  } = useWallet();
+  const { publicKey, accountLabel, setAccountLabel, clearAccountLabel, walletStatus, balances, reserve, notFunded, status, fetchedAt } = useWallet();
   const [labelDraft, setLabelDraft] = useState(accountLabel ?? "");
   const [labelError, setLabelError] = useState<string | null>(null);
   const [state, setState] = useState<CheckState>("idle");
@@ -160,8 +149,8 @@ export default function StatusPage() {
         <Card>
           <CardTitle>Account nickname</CardTitle>
           <p className="mb-3 text-sm text-dim">
-            This nickname stays in this browser and is tied to this wallet. Your public
-            address remains the account identity.
+            This nickname stays in this browser and is tied to this wallet. Your
+            public address remains the account identity.
           </p>
           <form
             onSubmit={(event) => {

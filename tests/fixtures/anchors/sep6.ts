@@ -69,7 +69,8 @@ export const SEP6_DEPOSIT_INSTRUCTIONS = {
   fee_fixed: 1,
   fee_percent: 0.25,
   extra_info: {
-    message: "Synthetic test deposit instructions only. Do not send real funds.",
+    message:
+      "Synthetic test deposit instructions only. Do not send real funds.",
   },
 } as const;
 

@@ -126,10 +126,12 @@ export const SEP24_STATUS_PAYLOADS: Record<
               to: MOCK_CLIENT_ACCOUNT,
             }
           : {}),
-        ...(status === "error" ? { message: "Synthetic anchor processing error." } : {}),
+        ...(status === "error"
+          ? { message: "Synthetic anchor processing error." }
+          : {}),
       },
     },
-  ])
+  ]),
 ) as Record<Sep24TransactionStatus, Sep24TransactionPayload>;
 
 /**

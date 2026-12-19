@@ -22,7 +22,8 @@ export const MOCK_ENDPOINTS = {
 export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 
 /** Synthetic wrong passphrase for mismatch tests (never mainnet). */
-export const WRONG_NETWORK_PASSPHRASE = "Synthetic Wrong Network ; Test Fixture Only";
+export const WRONG_NETWORK_PASSPHRASE =
+  "Synthetic Wrong Network ; Test Fixture Only";
 
 /**
  * Synthetic, CRC16-XModem checksum-valid Stellar public keys (G-addresses only,

@@ -105,8 +105,7 @@ export function SwapQuoteExplorer() {
 
   // Debounced requote on input change; expiry requotes automatically.
   useEffect(() => {
-    if (!destination || !isValidAmount(amount) || sourceKey === effectiveDestinationKey)
-      return;
+    if (!destination || !isValidAmount(amount) || sourceKey === effectiveDestinationKey) return;
     const timer = setTimeout(() => void load(), 600);
     return () => clearTimeout(timer);
   }, [load, destination, amount, sourceKey, effectiveDestinationKey]);

@@ -73,7 +73,7 @@ export interface MockRouteContext {
 
 export type MockRouteHandler = (
   req: RecordedRequest,
-  ctx: MockRouteContext
+  ctx: MockRouteContext,
 ) => MockRouteResponse | Response | Promise<MockRouteResponse | Response>;
 
 export interface MockAnchorOptions {
@@ -133,8 +133,9 @@ function buildDefaultRoutes(): Map<string, MockRouteResponse | MockRouteHandler>
   });
   routes.set(routeKey("GET", "/sep24/transaction"), (_req, ctx) => {
     const id = ctx.query.id ?? "";
-    const matchedStatus = SEP24_STATUS_VALUES.find((s) => id === `tx_sep24_${s}`) as
-      Sep24TransactionStatus | undefined;
+    const matchedStatus = SEP24_STATUS_VALUES.find(
+      (s) => id === `tx_sep24_${s}`,
+    ) as Sep24TransactionStatus | undefined;
     return {
       status: 200,
       body: SEP24_STATUS_PAYLOADS[matchedStatus ?? "completed"],
@@ -175,7 +176,7 @@ function delayWithAbort(ms: number, signal?: AbortSignal | null): Promise<void> 
       reject(
         signal.reason instanceof Error
           ? signal.reason
-          : new DOMException("The operation was aborted.", "AbortError")
+          : new DOMException("The operation was aborted.", "AbortError"),
       );
       return;
     }
@@ -190,7 +191,7 @@ function delayWithAbort(ms: number, signal?: AbortSignal | null): Promise<void> 
       reject(
         signal?.reason instanceof Error
           ? signal.reason
-          : new DOMException("The operation was aborted.", "AbortError")
+          : new DOMException("The operation was aborted.", "AbortError"),
       );
     };
 
@@ -200,13 +201,15 @@ function delayWithAbort(ms: number, signal?: AbortSignal | null): Promise<void> 
 
 function extractHeaders(
   input: RequestInfo | URL,
-  init?: RequestInit
+  init?: RequestInit,
 ): {
   sanitized: Record<string, string>;
   hasAuthorizationHeader: boolean;
   authScheme?: string;
 } {
-  const raw = new Headers(input instanceof Request ? input.headers : undefined);
+  const raw = new Headers(
+    input instanceof Request ? input.headers : undefined,
+  );
   if (init?.headers) {
     new Headers(init.headers).forEach((value, key) => {
       raw.set(key, value);
@@ -279,7 +282,7 @@ export class MockAnchorServer {
   override(
     method: HttpMethod,
     path: string,
-    responseOrHandler: MockRouteResponse | MockRouteHandler
+    responseOrHandler: MockRouteResponse | MockRouteHandler,
   ): this {
     this.overrides.set(routeKey(method, path), responseOrHandler);
     return this;
@@ -299,7 +302,7 @@ export class MockAnchorServer {
   failWithNetworkError(
     method: HttpMethod,
     path: string,
-    message = "Synthetic network failure"
+    message = "Synthetic network failure",
   ): this {
     return this.override(method, path, { networkError: new TypeError(message) });
   }
@@ -340,15 +343,18 @@ export class MockAnchorServer {
    * optionally a specific scheme such as `"Bearer"`), without ever printing
    * or exposing the token value in assertion output.
    */
-  assertAuthorizationHeader(req: RecordedRequest, expectedScheme = "Bearer"): void {
+  assertAuthorizationHeader(
+    req: RecordedRequest,
+    expectedScheme = "Bearer",
+  ): void {
     if (!req.hasAuthorizationHeader) {
       throw new Error(
-        `Expected Authorization header on ${req.method} ${req.path}, but none was sent.`
+        `Expected Authorization header on ${req.method} ${req.path}, but none was sent.`,
       );
     }
     if (expectedScheme && req.authScheme !== expectedScheme) {
       throw new Error(
-        `Expected Authorization scheme "${expectedScheme}" on ${req.method} ${req.path}, received "${req.authScheme ?? "(none)"}".`
+        `Expected Authorization scheme "${expectedScheme}" on ${req.method} ${req.path}, received "${req.authScheme ?? "(none)"}".`,
       );
     }
   }
@@ -358,7 +364,7 @@ export class MockAnchorServer {
    */
   fetch: typeof globalThis.fetch = async (
     input: RequestInfo | URL,
-    init?: RequestInit
+    init?: RequestInit,
   ): Promise<Response> => {
     const rawUrl =
       typeof input === "string"
@@ -384,7 +390,10 @@ export class MockAnchorServer {
         ? `${parsed.origin}${parsed.pathname}?${redactedParams.join("&")}`
         : `${parsed.origin}${parsed.pathname}`;
 
-    const { sanitized, hasAuthorizationHeader, authScheme } = extractHeaders(input, init);
+    const { sanitized, hasAuthorizationHeader, authScheme } = extractHeaders(
+      input,
+      init,
+    );
 
     const hasBody =
       init?.body !== undefined &&
@@ -438,6 +447,8 @@ export class MockAnchorServer {
 /**
  * Factory helper for creating a fresh offline `MockAnchorServer` per test.
  */
-export function createMockAnchor(options?: MockAnchorOptions): MockAnchorServer {
+export function createMockAnchor(
+  options?: MockAnchorOptions,
+): MockAnchorServer {
   return new MockAnchorServer(options);
 }

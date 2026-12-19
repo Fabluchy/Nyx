@@ -44,15 +44,15 @@ describe("my anchor client", () => {
 
 ## Fixture layout (`tests/fixtures/anchors/`)
 
-| File              | Models                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants.ts`    | Reserved `.test` domains (`anchor.example.test`), testnet passphrase, synthetic public keys, synthetic unsigned JWT placeholder       |
-| `stellar-toml.ts` | SEP-0001 valid TOML, passphrase mismatch, missing `TRANSFER_SERVER_SEP0024`, duplicate `[[CURRENCIES]]`                               |
-| `sep10.ts`        | SEP-0010 valid challenge, wrong signing key, expired timebounds, token response, error payload                                        |
-| `sep24.ts`        | SEP-0024 `/info`, interactive deposit/withdraw, full status union (`SEP24_STATUS_VALUES`), error payloads                             |
-| `sep6.ts`         | SEP-0006 `/info`, deposit/withdraw instructions, error payloads                                                                       |
-| `sep38.ts`        | SEP-0038 `/price` and `/quote` — explicitly labelled `draft-indicative` (`indicative: true`) so tests never treat them as firm quotes |
-| `malformed.ts`    | Truncated JSON, HTML error page, plain-text response, and empty `200` body                                                            |
+| File | Models |
+| --- | --- |
+| `constants.ts` | Reserved `.test` domains (`anchor.example.test`), testnet passphrase, synthetic public keys, synthetic unsigned JWT placeholder |
+| `stellar-toml.ts` | SEP-0001 valid TOML, passphrase mismatch, missing `TRANSFER_SERVER_SEP0024`, duplicate `[[CURRENCIES]]` |
+| `sep10.ts` | SEP-0010 valid challenge, wrong signing key, expired timebounds, token response, error payload |
+| `sep24.ts` | SEP-0024 `/info`, interactive deposit/withdraw, full status union (`SEP24_STATUS_VALUES`), error payloads |
+| `sep6.ts` | SEP-0006 `/info`, deposit/withdraw instructions, error payloads |
+| `sep38.ts` | SEP-0038 `/price` and `/quote` — explicitly labelled `draft-indicative` (`indicative: true`) so tests never treat them as firm quotes |
+| `malformed.ts` | Truncated JSON, HTML error page, plain-text response, and empty `200` body |
 
 ## Fixture safety rules
 

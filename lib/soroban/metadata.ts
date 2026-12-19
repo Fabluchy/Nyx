@@ -62,9 +62,7 @@ export function formatTokenSupply(rawValue: string, decimals: number): string {
 }
 
 function isMissingFunction(message: string): boolean {
-  return /function.*(not found|missing|does not exist)|unknown function|missing function/i.test(
-    message
-  );
+  return /function.*(not found|missing|does not exist)|unknown function|missing function/i.test(message);
 }
 
 function decodeExpected(
@@ -80,9 +78,7 @@ function decodeExpected(
     total_supply: ["i128"],
   };
   if (!expected[functionName].includes(result.typeLabel)) {
-    throw new Error(
-      `Expected ${expected[functionName].join(" or ")}, received ${result.typeLabel}.`
-    );
+    throw new Error(`Expected ${expected[functionName].join(" or ")}, received ${result.typeLabel}.`);
   }
   return result.display;
 }
@@ -100,74 +96,55 @@ export async function fetchSep41Metadata(
 ): Promise<Sep41Metadata> {
   const normalizedId = contractId.trim();
   if (!isValidContractId(normalizedId)) {
-    throw new Error(
-      "Enter a valid Soroban contract id (C-address with a valid checksum)."
-    );
+    throw new Error("Enter a valid Soroban contract id (C-address with a valid checksum).");
   }
   if (!isValidAddress(source)) {
     throw new Error("Connect a valid Stellar account before checking token metadata.");
   }
 
-  const results = await Promise.all(
-    FUNCTIONS.map(async (functionName): Promise<MetadataCallResult> => {
-      try {
-        const preview = await transport.simulate({
-          source,
-          contractId: normalizedId,
-          functionName,
-          args: [],
-        });
-        const value = decodeExpected(functionName, preview);
-        return { functionName, status: "present", value };
-      } catch (error) {
-        const rawMessage = error instanceof Error ? error.message : "";
-        const message = plainError(error);
-        return {
-          functionName,
-          status: isMissingFunction(rawMessage)
-            ? "missing"
-            : /unavailable|timed out|timeout/i.test(message)
-              ? "unknown"
-              : "error",
-          error: message,
-        };
-      }
-    })
-  );
+  const results = await Promise.all(FUNCTIONS.map(async (functionName): Promise<MetadataCallResult> => {
+    try {
+      const preview = await transport.simulate({
+        source,
+        contractId: normalizedId,
+        functionName,
+        args: [],
+      });
+      const value = decodeExpected(functionName, preview);
+      return { functionName, status: "present", value };
+    } catch (error) {
+      const rawMessage = error instanceof Error ? error.message : "";
+      const message = plainError(error);
+      return {
+        functionName,
+        status: isMissingFunction(rawMessage)
+          ? "missing"
+          : /unavailable|timed out|timeout/i.test(message)
+            ? "unknown"
+            : "error",
+        error: message,
+      };
+    }
+  }));
 
-  const calls = Object.fromEntries(
-    results.map((result) => [result.functionName, result])
-  ) as Record<MetadataFunction, MetadataCallResult>;
+  const calls = Object.fromEntries(results.map((result) => [result.functionName, result])) as
+    Record<MetadataFunction, MetadataCallResult>;
   const warnings: string[] = [];
   const name = calls.name.status === "present" ? calls.name.value : undefined;
   const symbol = calls.symbol.status === "present" ? calls.symbol.value : undefined;
-  const decimalsText =
-    calls.decimals.status === "present" ? calls.decimals.value : undefined;
-  const supplyText =
-    calls.total_supply.status === "present" ? calls.total_supply.value : undefined;
-  const parsedDecimals =
-    decimalsText && /^\d+$/.test(decimalsText) ? Number(decimalsText) : undefined;
-  const decimals =
-    parsedDecimals !== undefined &&
-    Number.isSafeInteger(parsedDecimals) &&
-    parsedDecimals <= 4_294_967_295
-      ? parsedDecimals
-      : undefined;
+  const decimalsText = calls.decimals.status === "present" ? calls.decimals.value : undefined;
+  const supplyText = calls.total_supply.status === "present" ? calls.total_supply.value : undefined;
+  const parsedDecimals = decimalsText && /^\d+$/.test(decimalsText) ? Number(decimalsText) : undefined;
+  const decimals = parsedDecimals !== undefined && Number.isSafeInteger(parsedDecimals) && parsedDecimals <= 4_294_967_295 ? parsedDecimals : undefined;
 
   if (decimalsText !== undefined && decimals === undefined) {
-    calls.decimals = {
-      ...calls.decimals,
-      status: "error",
-      error: "The decimals response was not a valid unsigned integer.",
-    };
+    calls.decimals = { ...calls.decimals, status: "error", error: "The decimals response was not a valid unsigned integer." };
   }
   if (decimals !== undefined && decimals > 18) {
     warnings.push("This token reports more than 18 decimal places, which is unusual.");
   }
   if (decimals !== undefined && decimals > 255) {
-    warnings.push(
-      "The reported precision exceeds the safe formatting limit; total supply is shown in raw units."
-    );
+    warnings.push("The reported precision exceeds the safe formatting limit; total supply is shown in raw units.");
   }
 
   let totalSupply: string | undefined;
@@ -183,14 +160,5 @@ export async function fetchSep41Metadata(
     }
   }
 
-  return {
-    contractId: normalizedId,
-    calls,
-    name,
-    symbol,
-    decimals,
-    totalSupply,
-    totalSupplyRaw: supplyText,
-    warnings,
-  };
+  return { contractId: normalizedId, calls, name, symbol, decimals, totalSupply, totalSupplyRaw: supplyText, warnings };
 }

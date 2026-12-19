@@ -1,11 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { StrKey } from "@stellar/stellar-sdk";
 
-import {
-  fetchSep41Metadata,
-  formatTokenSupply,
-  type MetadataSimulationTransport,
-} from "../lib/soroban/metadata";
+import { fetchSep41Metadata, formatTokenSupply, type MetadataSimulationTransport } from "../lib/soroban/metadata";
 import type { SimulateParams, SimulationPreview } from "../lib/soroban/rpc";
 
 const SOURCE = StrKey.encodeEd25519PublicKey(new Uint8Array(32));
@@ -24,9 +20,7 @@ function preview(typeLabel: string, display: string): SimulationPreview {
   };
 }
 
-function fixture(
-  values: Partial<Record<SimulateParams["functionName"], SimulationPreview | Error>>
-): MetadataSimulationTransport {
+function fixture(values: Partial<Record<SimulateParams["functionName"], SimulationPreview | Error>>): MetadataSimulationTransport {
   return {
     simulate: vi.fn(async (params: SimulateParams) => {
       const result = values[params.functionName];
@@ -39,12 +33,8 @@ function fixture(
 
 describe("formatTokenSupply", () => {
   it("formats zero decimals and large i128 values exactly", () => {
-    expect(formatTokenSupply("123456789012345678901234567890", 0)).toBe(
-      "123456789012345678901234567890"
-    );
-    expect(formatTokenSupply("123456789012345678901234567890", 7)).toBe(
-      "12345678901234567890123.456789"
-    );
+    expect(formatTokenSupply("123456789012345678901234567890", 0)).toBe("123456789012345678901234567890");
+    expect(formatTokenSupply("123456789012345678901234567890", 7)).toBe("12345678901234567890123.456789");
   });
 
   it("trims fractional trailing zeroes and preserves sub-unit values", () => {
@@ -57,12 +47,8 @@ describe("formatTokenSupply", () => {
 describe("fetchSep41Metadata", () => {
   it("rejects invalid C-addresses and G-addresses before simulation", async () => {
     const transport = fixture({});
-    await expect(fetchSep41Metadata(SOURCE, SOURCE, transport)).rejects.toThrow(
-      /contract id/i
-    );
-    await expect(fetchSep41Metadata("C".repeat(56), SOURCE, transport)).rejects.toThrow(
-      /contract id/i
-    );
+    await expect(fetchSep41Metadata(SOURCE, SOURCE, transport)).rejects.toThrow(/contract id/i);
+    await expect(fetchSep41Metadata("C".repeat(56), SOURCE, transport)).rejects.toThrow(/contract id/i);
     expect(transport.simulate).not.toHaveBeenCalled();
   });
 
@@ -77,9 +63,7 @@ describe("fetchSep41Metadata", () => {
     expect(result.name).toBe("Example Token");
     expect(result.symbol).toBe("EXT");
     expect(result.totalSupply).toBe("12345678901234.56789");
-    expect(Object.values(result.calls).every((call) => call.status === "present")).toBe(
-      true
-    );
+    expect(Object.values(result.calls).every((call) => call.status === "present")).toBe(true);
   });
 
   it("isolates missing methods and wrong return types", async () => {
@@ -98,16 +82,12 @@ describe("fetchSep41Metadata", () => {
   });
 
   it("flags unusual decimals without floating-point formatting", async () => {
-    const result = await fetchSep41Metadata(
-      CONTRACT,
-      SOURCE,
-      fixture({
-        name: preview("string", "Token"),
-        symbol: preview("string", "TOK"),
-        decimals: preview("u32", "19"),
-        total_supply: preview("i128", "10000000000000000000"),
-      })
-    );
+    const result = await fetchSep41Metadata(CONTRACT, SOURCE, fixture({
+      name: preview("string", "Token"),
+      symbol: preview("string", "TOK"),
+      decimals: preview("u32", "19"),
+      total_supply: preview("i128", "10000000000000000000"),
+    }));
     expect(result.warnings[0]).toMatch(/unusual/i);
     expect(result.totalSupply).toBe("1");
   });

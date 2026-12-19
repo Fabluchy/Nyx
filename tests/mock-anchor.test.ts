@@ -44,13 +44,16 @@ interface StubAnchorClient {
     transaction: string;
     network_passphrase: string;
   }>;
-  startSep24Deposit(assetCode: string, jwt: string): Promise<{ id: string; url: string }>;
+  startSep24Deposit(
+    assetCode: string,
+    jwt: string,
+  ): Promise<{ id: string; url: string }>;
   getSep24Status(id: string, jwt: string): Promise<{ status: string }>;
 }
 
 function createStubAnchorClient(
   origin: string,
-  fetchImpl: typeof globalThis.fetch
+  fetchImpl: typeof globalThis.fetch,
 ): StubAnchorClient {
   return {
     async fetchToml() {
@@ -69,7 +72,7 @@ function createStubAnchorClient(
 
     async getSep10Challenge(account: string) {
       const res = await fetchImpl(
-        `${origin}/auth?account=${encodeURIComponent(account)}`
+        `${origin}/auth?account=${encodeURIComponent(account)}`,
       );
       if (!res.ok) throw new Error(`SEP-10 challenge failed: ${res.status}`);
       return (await res.json()) as {
@@ -79,14 +82,17 @@ function createStubAnchorClient(
     },
 
     async startSep24Deposit(assetCode: string, jwt: string) {
-      const res = await fetchImpl(`${origin}/sep24/transactions/deposit/interactive`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${jwt}`,
+      const res = await fetchImpl(
+        `${origin}/sep24/transactions/deposit/interactive`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${jwt}`,
+          },
+          body: JSON.stringify({ asset_code: assetCode }),
         },
-        body: JSON.stringify({ asset_code: assetCode }),
-      });
+      );
       if (!res.ok) throw new Error(`SEP-24 deposit failed: ${res.status}`);
       return (await res.json()) as { id: string; url: string };
     },
@@ -98,7 +104,7 @@ function createStubAnchorClient(
           headers: {
             authorization: `Bearer ${jwt}`,
           },
-        }
+        },
       );
       if (!res.ok) throw new Error(`SEP-24 status failed: ${res.status}`);
       const data = (await res.json()) as { transaction: { status: string } };
@@ -120,7 +126,7 @@ describe("MockAnchorServer harness", () => {
     expect(await tomlRes.text()).toBe(STELLAR_TOML_VALID);
 
     const challengeRes = await mock.fetch(
-      `${MOCK_ENDPOINTS.sep10}?account=${MOCK_CLIENT_ACCOUNT}`
+      `${MOCK_ENDPOINTS.sep10}?account=${MOCK_CLIENT_ACCOUNT}`,
     );
     expect(challengeRes.status).toBe(200);
     expect(await challengeRes.json()).toEqual(SEP10_CHALLENGE_VALID);
@@ -185,14 +191,14 @@ describe("MockAnchorServer harness", () => {
     setTimeout(() => controller.abort(), 15);
 
     await expect(
-      mock.fetch(`${MOCK_ENDPOINTS.sep24}/info`, { signal: controller.signal })
+      mock.fetch(`${MOCK_ENDPOINTS.sep24}/info`, { signal: controller.signal }),
     ).rejects.toThrow(/aborted/i);
   });
 
   it("injects network errors and HTTP error payloads", async () => {
     mock.failWithNetworkError("GET", "/auth", "ECONNRESET synthetic");
     await expect(mock.fetch(MOCK_ENDPOINTS.sep10)).rejects.toThrow(
-      "ECONNRESET synthetic"
+      "ECONNRESET synthetic",
     );
 
     mock.override("POST", "/auth", {
@@ -209,7 +215,9 @@ describe("MockAnchorServer harness", () => {
     });
     const kycNeeded = await mock.fetch(`${MOCK_ENDPOINTS.sep6}/deposit`);
     expect(kycNeeded.status).toBe(403);
-    expect(await kycNeeded.json()).toEqual(SEP6_ERROR_PAYLOADS.customerInfoNeeded);
+    expect(await kycNeeded.json()).toEqual(
+      SEP6_ERROR_PAYLOADS.customerInfoNeeded,
+    );
   });
 
   it("supports malformed JSON and wrong Content-Type first-class fixtures", async () => {
@@ -221,7 +229,7 @@ describe("MockAnchorServer harness", () => {
     mock.overrideRaw(
       "GET",
       "/.well-known/stellar.toml",
-      WRONG_CONTENT_TYPE_HTML_RESPONSE
+      WRONG_CONTENT_TYPE_HTML_RESPONSE,
     );
     const htmlRes = await mock.fetch(MOCK_ENDPOINTS.toml);
     expect(htmlRes.headers.get("content-type")).toContain("text/html");
@@ -249,7 +257,7 @@ describe("MockAnchorServer harness", () => {
           "x-custom-trace": "trace-123",
         },
         body: rawSecretBody,
-      }
+      },
     );
 
     const [recorded] = mock.getRequests({
@@ -263,7 +271,7 @@ describe("MockAnchorServer harness", () => {
     expect(recorded.headers.authorization).toBe("[REDACTED]");
     expect(recorded.headers["x-custom-trace"]).toBe("trace-123");
     expect(recorded.url).toBe(
-      `${MOCK_ENDPOINTS.sep24}/transactions/deposit/interactive?token=[REDACTED]`
+      `${MOCK_ENDPOINTS.sep24}/transactions/deposit/interactive?token=[REDACTED]`,
     );
     expect(recorded.query).toEqual({ token: "[REDACTED]" });
     expect(recorded.hasBody).toBe(true);
@@ -278,7 +286,7 @@ describe("MockAnchorServer harness", () => {
     // Helper assertion succeeds for Bearer and fails cleanly without leaking tokens
     expect(() => mock.assertAuthorizationHeader(recorded, "Bearer")).not.toThrow();
     expect(() => mock.assertAuthorizationHeader(recorded, "Basic")).toThrow(
-      /Expected Authorization scheme "Basic"/
+      /Expected Authorization scheme "Basic"/,
     );
   });
 });
@@ -294,12 +302,15 @@ describe("Stub anchor client consumer tests", () => {
     const challenge = await client.getSep10Challenge(MOCK_CLIENT_ACCOUNT);
     expect(challenge.network_passphrase).toBe(TESTNET_PASSPHRASE);
 
-    const deposit = await client.startSep24Deposit("USDTEST", MOCK_SYNTHETIC_JWT);
+    const deposit = await client.startSep24Deposit(
+      "USDTEST",
+      MOCK_SYNTHETIC_JWT,
+    );
     expect(deposit.id).toBe(SEP24_INTERACTIVE_DEPOSIT_VALID.id);
 
     const status = await client.getSep24Status(
       "tx_sep24_pending_anchor",
-      MOCK_SYNTHETIC_JWT
+      MOCK_SYNTHETIC_JWT,
     );
     expect(status.status).toBe("pending_anchor");
 
@@ -317,11 +328,13 @@ describe("Stub anchor client consumer tests", () => {
       headers: { "content-type": "text/plain; charset=utf-8" },
       body: STELLAR_TOML_PASSPHRASE_MISMATCH,
     });
-    await expect(client.fetchToml()).rejects.toThrow("Network passphrase mismatch");
+    await expect(client.fetchToml()).rejects.toThrow(
+      "Network passphrase mismatch",
+    );
 
     mock.overrideRaw("GET", "/sep24/transaction", MALFORMED_JSON_RESPONSE);
     await expect(
-      client.getSep24Status("tx_sep24_completed", MOCK_SYNTHETIC_JWT)
+      client.getSep24Status("tx_sep24_completed", MOCK_SYNTHETIC_JWT),
     ).rejects.toThrow();
   });
 });
@@ -343,10 +356,14 @@ describe("Anchor fixture invariants", () => {
   it("includes all required failure-shape fixtures", () => {
     expect(STELLAR_TOML_PASSPHRASE_MISMATCH).not.toContain(TESTNET_PASSPHRASE);
     expect(STELLAR_TOML_MISSING_SEP24).not.toMatch(/^TRANSFER_SERVER_SEP0024=/m);
-    expect(STELLAR_TOML_DUPLICATE_CURRENCY.match(/\[\[CURRENCIES\]\]/g)?.length).toBe(2);
-    expect(SEP10_CHALLENGE_WRONG_SIGNING_KEY._meta.signingKey).not.toBe(MOCK_SIGNING_KEY);
+    expect(
+      STELLAR_TOML_DUPLICATE_CURRENCY.match(/\[\[CURRENCIES\]\]/g)?.length,
+    ).toBe(2);
+    expect(SEP10_CHALLENGE_WRONG_SIGNING_KEY._meta.signingKey).not.toBe(
+      MOCK_SIGNING_KEY,
+    );
     expect(SEP10_CHALLENGE_EXPIRED_TIMEBOUNDS._meta.maxTime).toBeLessThan(
-      Math.floor(Date.now() / 1000)
+      Math.floor(Date.now() / 1000),
     );
     expect(SEP24_ERROR_PAYLOADS.badRequest.error).toBeTruthy();
   });
@@ -373,7 +390,8 @@ describe("Anchor fixture invariants", () => {
       for (let i = 0; i < 33; i++) {
         crc ^= bytes[i] << 8;
         for (let b = 0; b < 8; b++) {
-          crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+          crc =
+            crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
         }
       }
       const expected = bytes[33] | (bytes[34] << 8);

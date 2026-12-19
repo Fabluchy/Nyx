@@ -33,7 +33,8 @@ export interface Sep10ChallengeFixture {
  * Happy path: valid challenge shape signed by the anchor's SIGNING_KEY with active timebounds.
  */
 export const SEP10_CHALLENGE_VALID: Sep10ChallengeFixture = {
-  transaction: "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfVkFMSURfQ0hBTExFTkdFX1hEUg==",
+  transaction:
+    "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfVkFMSURfQ0hBTExFTkdFX1hEUg==",
   network_passphrase: TESTNET_PASSPHRASE,
   _meta: {
     sepSection: "SEP-0010 §Challenge",
@@ -50,7 +51,8 @@ export const SEP10_CHALLENGE_VALID: Sep10ChallengeFixture = {
  * Failure shape: challenge signed by a key that does not match stellar.toml SIGNING_KEY.
  */
 export const SEP10_CHALLENGE_WRONG_SIGNING_KEY: Sep10ChallengeFixture = {
-  transaction: "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfV1JPTkdfU0lHTklOR19LRVlfWERS",
+  transaction:
+    "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfV1JPTkdfU0lHTklOR19LRVlfWERS",
   network_passphrase: TESTNET_PASSPHRASE,
   _meta: {
     sepSection: "SEP-0010 §Verification (wrong signing key)",
@@ -67,7 +69,8 @@ export const SEP10_CHALLENGE_WRONG_SIGNING_KEY: Sep10ChallengeFixture = {
  * Failure shape: challenge whose timebounds have already expired.
  */
 export const SEP10_CHALLENGE_EXPIRED_TIMEBOUNDS: Sep10ChallengeFixture = {
-  transaction: "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfRVhQSVJFRF9USU1FQk9VTkRTX1hEUg==",
+  transaction:
+    "AAAAAgAAAABTWU5USEVUSUNfU0VQMTBfRVhQSVJFRF9USU1FQk9VTkRTX1hEUg==",
   network_passphrase: TESTNET_PASSPHRASE,
   _meta: {
     sepSection: "SEP-0010 §Verification (expired timebounds)",

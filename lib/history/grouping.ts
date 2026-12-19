@@ -63,7 +63,10 @@ export function groupHistoryEntries(
 }
 
 /** Relative labels are clamped at zero so device clock skew never says "in the future". */
-export function formatRelativeHistoryTime(createdAt: string, now = new Date()): string {
+export function formatRelativeHistoryTime(
+  createdAt: string,
+  now = new Date()
+): string {
   const timestamp = new Date(createdAt).getTime();
   if (!Number.isFinite(timestamp)) return "Time unavailable";
   const seconds = Math.floor(Math.max(0, now.getTime() - timestamp) / 1000);

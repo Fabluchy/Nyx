@@ -328,6 +328,7 @@ allowlisted `testanchor.stellar.org` origin only**; any future anchor needs
 its own sign-off, and an integration that does not need the postMessage
 callback must use `noopener` instead.
 
+
 ## Security status
 
 Nyx is experimental and intended for Stellar testnet use. It has not had a
